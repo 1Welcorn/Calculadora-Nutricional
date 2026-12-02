@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Nutricional Interativa - Projeto de Culminância</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        sage: {
+                            50: '#f4f7f4',
+                            100: '#e3ebe3',
+                            200: '#c7d7c7',
+                            500: '#52796f',
+                            600: '#354f52',
+                            700: '#2f3e46',
+                        },
+                        warmbg: '#f8f6f0',
+                        cardbg: 'rgba(255, 255, 255, 0.85)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8f6f0;
+            background-image: radial-gradient(#e3ebe3 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 8px 32px 0 rgba(47, 62, 70, 0.06);
+        }
+        .food-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .food-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(53, 79, 82, 0.08);
+        }
+        .food-card.selected {
+            border-color: #52796f;
+            background-color: #f4f7f4;
+            box-shadow: 0 0 0 2px #52796f;
+        }
+        /* Barra de rolagem personalizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8f6f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c7d7c7;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #52796f;
+        }
+    </style>
+</head>
+<body class="font-sans text-sage-700 min-h-screen flex flex-col justify-between antialiased selection:bg-sage-200">
+
+    <!-- Navbar / Header -->
+    <header class="w-full pt-8 pb-6 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-5xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 bg-sage-100 text-sage-600 px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider mb-3 shadow-sm">
+                <span>🌱 Projeto Integrador • 2º Ano E.M.</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-sage-700 tracking-tight">
+                Calculadora Nutricional
+            </h1>
+            <p class="mt-3 text-base sm:text-lg text-sage-600 max-w-2xl mx-auto leading-relaxed">
+                Descubra a quantidade de calorias e proteínas da sua refeição de forma simples, visual e consciente.
+            </p>
+            <!-- Botão para exibir o código-fonte aos visitantes/pais -->
+            <div class="mt-5 flex justify-center print:hidden">
+                <button onclick="abrirModalCodigo()" class="inline-flex items-center gap-2 bg-sage-700 hover:bg-sage-600 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-md hover:shadow-lg transition active:scale-[0.98]">
+                    <span>💻</span>
+                    <span>Ver Código-Fonte (Bastidores do Projeto)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex-grow mb-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <!-- Coluna Esquerda: Seleção de Alimentos e Adição (7 colunas no Desktop) -->
+            <section class="lg:col-span-7 flex flex-col gap-6">
+                
+                <!-- Card de Boas-Vindas & Busca/Gramas -->
+                <div class="glass-card rounded-2xl p-6 sm:p-7">
+                    <h2 class="text-xl font-bold text-sage-700 mb-1 flex items-center gap-2">
+                        <span>🥗</span> Monte o Seu Prato
+                    </h2>
+                    <p class="text-sm text-sage-600 mb-5">
+                        Escolha um alimento da lista abaixo e informe a quantidade em gramas.
+                    </p>
+
+                    <!-- Painel de Ação de Adicionar -->
+                    <div class="bg-sage-50/70 p-4 rounded-xl border border-sage-100 flex flex-col sm:flex-row items-center gap-3">
+                        <div class="w-full sm:w-1/2">
+                            <label class="block text-xs font-semibold text-sage-600 mb-1">Alimento Selecionado</label>
+                            <div id="selectedFoodDisplay" class="bg-white border border-sage-200 text-sage-700 text-sm font-medium rounded-lg p-2.5 flex items-center justify-between shadow-sm min-h-[42px]">
+                                <span id="selectedFoodText" class="text-gray-400">Clique em um item...</span>
+                                <span id="selectedFoodBadge" class="hidden text-xs bg-sage-100 text-sage-600 px-2 py-0.5 rounded font-normal">TACO</span>
+                            </div>
+                        </div>
+
+                        <div class="w-full sm:w-1/4">
+                            <label for="inputGramas" class="block text-xs font-semibold text-sage-600 mb-1">Peso (g)</label>
+                            <input type="number" id="inputGramas" min="1" max="2000" placeholder="Ex: 150" class="w-full bg-white border border-sage-200 text-sage-700 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-sage-500 focus:border-sage-500 block shadow-sm outline-none transition" />
+                        </div>
+
+                        <div class="w-full sm:w-1/4 sm:self-end">
+                            <button id="btnAddFood" onclick="adicionarAlimento()" class="w-full bg-sage-500 hover:bg-sage-600 text-white font-medium text-sm rounded-lg px-4 py-2.5 shadow-md hover:shadow-lg transition flex items-center justify-center gap-1.5 active:scale-[0.98]">
+                                <span>➕ Add</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista de Cards de Alimentos (Grid) -->
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-bold text-sage-700 flex items-center gap-2">
+                            <span>📖</span> Tabela de Alimentos Disponíveis
+                        </h3>
+                        <span class="text-xs bg-sage-100 text-sage-600 font-medium px-2.5 py-1 rounded-full">
+                            Valores por 100g
+                        </span>
+                    </div>
+
+                    <div id="foodGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[380px] overflow-y-auto pr-1">
+                        <!-- Os cards de alimentos serão gerados dinamicamente via JS -->
+                    </div>
+                </div>
+
+                <!-- Card de Explicação Pedagógica: A Regra de Três -->
+                <div class="glass-card rounded-2xl p-6 bg-gradient-to-br from-white to-sage-50">
+                    <div class="flex items-start gap-3">
+                        <div class="p-2 bg-sage-100 text-sage-600 rounded-lg text-xl">💡</div>
+                        <div>
+                            <h4 class="text-sm font-bold text-sage-700">Como o programa faz o cálculo?</h4>
+                            <p class="text-xs text-sage-600 mt-1 leading-relaxed">
+                                Usamos a famosa <strong class="text-sage-700">Regra de Três</strong>! Se a Tabela TACO diz que 100g de alimento têm <strong class="text-sage-700">X</strong> calorias, para saber o valor de <strong class="text-sage-700">Y</strong> gramas o programa calcula:
+                            </p>
+                            <div class="mt-2 text-xs font-mono bg-white/80 border border-sage-200 p-2 rounded-lg text-sage-700 inline-block shadow-sm">
+                                Valor Final = ( Gramas Desejadas / 100 ) × Valor na Tabela
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Coluna Direita: Resumo do Prato e Gráficos (5 colunas no Desktop) -->
+            <section class="lg:col-span-5 flex flex-col gap-6">
+
+                <!-- Resumo dos Totais -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-t-sage-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-bold text-sage-700 flex items-center gap-2">
+                            <span>🍽️</span> Resumo da Refeição
+                        </h2>
+                        <button onclick="limparPrato()" class="text-xs text-red-500 hover:text-red-700 font-medium transition hover:underline">
+                            Limpar Prato
+                        </button>
+                    </div>
+
+                    <!-- Cards Estatísticos -->
+                    <div class="grid grid-cols-2 gap-3 mb-6">
+                        <div class="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-100 p-4 rounded-xl text-center">
+                            <span class="text-xs font-semibold text-amber-700 uppercase tracking-wider block mb-1">🔥 Calorias</span>
+                            <span id="totalKcal" class="text-2xl sm:text-3xl font-extrabold text-amber-900">0.0</span>
+                            <span class="text-xs text-amber-600 block mt-0.5">kcal</span>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100 p-4 rounded-xl text-center">
+                            <span class="text-xs font-semibold text-emerald-700 uppercase tracking-wider block mb-1">💪 Proteínas</span>
+                            <span id="totalProteina" class="text-2xl sm:text-3xl font-extrabold text-emerald-900">0.0</span>
+                            <span class="text-xs text-emerald-600 block mt-0.5">gramas</span>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Itens no Prato -->
+                    <h3 class="text-xs font-bold text-sage-600 uppercase tracking-wider mb-2">Itens Selecionados</h3>
+                    <div id="plateList" class="space-y-2 mb-6 max-h-[220px] overflow-y-auto pr-1">
+                        <!-- Mensagem quando está vazio -->
+                        <div id="emptyPlateMessage" class="text-center py-8 text-sage-500 border border-dashed border-sage-200 rounded-xl bg-white/40">
+                            <span class="text-2xl block mb-1">🥣</span>
+                            <p class="text-xs">Seu prato está vazio.</p>
+                            <p class="text-[11px] text-sage-400 mt-0.5">Adicione alimentos da lista ao lado!</p>
+                        </div>
+                    </div>
+
+                    <!-- Comparador Visual / Meta Sugerida Pedagógica -->
+                    <div class="pt-4 border-t border-sage-100">
+                        <div class="flex justify-between text-xs text-sage-600 mb-1 font-medium">
+                            <span>Estimativa de Proteína no Prato</span>
+                            <span id="proteinPercentageText">0%</span>
+                        </div>
+                        <div class="w-full bg-sage-100 rounded-full h-2.5 overflow-hidden">
+                            <div id="proteinBar" class="bg-sage-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p class="text-[10px] text-sage-500 mt-1.5 text-right">*Baseado em uma referência média pedagógica de 28g por refeição principal.</p>
+                    </div>
+
+                    <!-- Botão Imprimir / Exportar resumo para a apresentação -->
+                    <button onclick="window.print()" class="mt-5 w-full bg-white hover:bg-sage-50 border border-sage-200 text-sage-700 text-xs font-semibold py-2.5 rounded-lg shadow-sm transition flex items-center justify-center gap-2 print:hidden">
+                        <span>🖨️</span> Imprimir / Copiar para o Cartaz
+                    </button>
+                </div>
+
+                <!-- Painel de Análise e Recomendação Nutricional -->
+                <div id="analysisPanel" class="glass-card rounded-2xl p-5 border-t-4 border-t-blue-400 bg-gradient-to-br from-white to-blue-50/30">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-sage-700 flex items-center gap-2">
+                            <span>📊</span> Diagnóstico e Recomendações
+                        </h3>
+                        <span id="analysisBadge" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-600">Aguardando dados...</span>
+                    </div>
+
+                    <div id="analysisContent">
+                        <p class="text-xs text-sage-500 text-center py-4 border border-dashed border-sage-200 rounded-xl bg-white/50">
+                            Adicione os alimentos do seu prato para receber uma análise completa e dicas do que falta ou pode ser reposto!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Aviso Ético e Acessibilidade -->
+                <div class="glass-card rounded-2xl p-5 border-l-4 border-l-amber-400 bg-amber-50/30">
+                    <div class="flex items-start gap-3">
+                        <span class="text-amber-600 text-lg">🛡️</span>
+                        <div>
+                            <h4 class="text-xs font-bold text-amber-900 uppercase tracking-wider">Aviso Ético e Nutricional</h4>
+                            <p class="text-xs text-amber-800 mt-1 leading-relaxed">
+                                Este aplicativo é um <strong>modelo computacional pedagógico</strong>. Os valores são baseados na Tabela TACO. Ele informa, mas <strong>não substitui a orientação de um profissional nutricionista</strong>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="w-full bg-sage-600 text-white py-6 px-4 mt-auto">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-sage-100">
+            <div class="text-center sm:text-left">
+                <p class="font-semibold text-white">Projeto Integrador: Calculadora Nutricional</p>
+                <p class="text-sage-200 text-[11px] mt-0.5">Tecnologia, Acessibilidade e Qualidade de Vida • Ensino Médio</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="bg-sage-700 text-sage-200 px-3 py-1 rounded-full text-[11px]">Fonte oficial: Tabela TACO</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Caixa de Mensagem Modal Customizada (Sem usar alert()) -->
+    <div id="customModal" class="fixed inset-0 bg-sage-700/40 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-sage-100 text-center">
+            <div id="modalIcon" class="text-3xl mb-2">⚠️</div>
+            <h3 id="modalTitle" class="text-base font-bold text-sage-700">Atenção</h3>
+            <p id="modalMessage" class="text-xs text-sage-600 mt-2 mb-5 leading-relaxed">Por favor, selecione um alimento e digite uma quantidade válida em gramas.</p>
+            <button onclick="fecharModal()" class="w-full bg-sage-500 hover:bg-sage-600 text-white font-medium text-xs py-2.5 rounded-lg transition shadow">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Visualizador de Código-Fonte -->
+    <div id="codeModal" onclick="if(event.target === this) fecharModalCodigo()" class="fixed inset-0 bg-sage-700/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-6 z-50 print:hidden">
+        <div class="bg-slate-900 text-slate-100 rounded-2xl w-full max-w-4xl max-h-[88vh] flex flex-col shadow-2xl border border-slate-700 overflow-hidden">
+            <!-- Cabeçalho do Visualizador -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 bg-slate-800 border-b border-slate-700">
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                        <span>💻</span> Código-Fonte da Aplicação <span class="text-[11px] font-mono font-normal bg-slate-700 text-emerald-300 px-2 py-0.5 rounded">index.html</span>
+                    </h3>
+                    <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                        Este arquivo único reúne a estrutura (HTML), o design (CSS/Tailwind) e a lógica de cálculo (JavaScript).
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-center">
+                    <button id="btnCopiarCodigo" onclick="copiarCodigoFonte()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm">
+                        <span>📋</span> <span>Copiar Código</span>
+                    </button>
+                    <button onclick="fecharModalCodigo()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg transition" title="Fechar visualizador">
+                        ✖ Fechar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Área de Exibição do Código -->
+            <div class="p-4 sm:p-5 overflow-auto flex-grow bg-slate-950">
+                <pre class="text-[11px] sm:text-xs font-mono text-emerald-300 leading-relaxed whitespace-pre"><code id="codeDisplay">Carregando código-fonte...</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript da Aplicação -->
+    <script>
+        // Base de dados de alimentos conforme a Tabela TACO (valores por 100g)
+        const alimentosDB = {
+            "arroz": { nome: "Arroz Branco", emoji: "🍚", kcal: 128, proteina: 2.5 },
+            "feijao": { nome: "Feijão Carioca", emoji: "🫘", kcal: 76, proteina: 4.8 },
+            "feijao preto": { nome: "Feijão Preto", emoji: "🫘", kcal: 77, proteina: 4.5 },
+            "frango": { nome: "Frango Grelhado", emoji: "🍗", kcal: 159, proteina: 32.0 },
+            "carne de boi": { nome: "Carne de Boi", emoji: "🥩", kcal: 219, proteina: 26.0 },
+            "carne de porco": { nome: "Carne de Porco", emoji: "🥩", kcal: 242, proteina: 27.0 },
+            "ovo": { nome: "Ovo Cozido", emoji: "🥚", kcal: 146, proteina: 13.3 },
+            "banana": { nome: "Banana", emoji: "🍌", kcal: 98, proteina: 1.3 },
+            "maca": { nome: "Maçã", emoji: "🍎", kcal: 56, proteina: 0.3 },
+            "salada de alface": { nome: "Salada de Alface", emoji: "🥗", kcal: 15, proteina: 1.3 },
+            "salada de tomate": { nome: "Salada de Tomate", emoji: "🍅", kcal: 22, proteina: 1.1 },
+            "farofa de soja": { nome: "Farofa de Soja", emoji: "🥣", kcal: 350, proteina: 15.0 },
+            "lasanha": { nome: "Lasanha", emoji: "🍕", kcal: 135, proteina: 6.5 },
+            "strogonoff de frango": { nome: "Strogonoff Frango", emoji: "🍲", kcal: 170, proteina: 12.0 },
+            "macarrao": { nome: "Macarrão", emoji: "🍝", kcal: 157, proteina: 5.8 }
+        };
+
+        // Metas Nutricionais Médias de Referência para um Almoço/Jantar Escolar
+        const META_REFEICAO = {
+            kcalMin: 550,
+            kcalMax: 750,
+            proteinaMin: 22,
+            proteinaMax: 35
+        };
+
+        // Estado da aplicação
+        let alimentoSelecionadoChave = null;
+        let prato = [];
+        let codigoFonteOriginal = '';
+
+        // Captura o código-fonte limpo da página antes das renderizações dinâmicas
+        function capturarCodigoFonte() {
+            const clone = document.documentElement.cloneNode(true);
+            // Remove estilos injetados automaticamente pelo CDN do Tailwind para manter o código legível
+            clone.querySelectorAll('style').forEach(styleEl => {
+                if (styleEl.textContent && styleEl.textContent.includes('tailwindcss')) {
+                    styleEl.remove();
+                }
+            });
+            codigoFonteOriginal = '<!DOCTYPE html>\n' + clone.outerHTML;
+        }
+
+        // Inicializar a interface
+        window.onload = function() {
+            capturarCodigoFonte();
+            renderizarGridAlimentos();
+            atualizarResumoPrato();
+        };
+
+        // Renderiza a lista visual de alimentos em formato de Grid de Cards
+        function renderizarGridAlimentos() {
+            const grid = document.getElementById('foodGrid');
+            grid.innerHTML = '';
+
+            Object.keys(alimentosDB).forEach(key => {
+                const item = alimentosDB[key];
+                const card = document.createElement('div');
+                card.className = `food-card bg-white border border-sage-200 p-3 rounded-xl cursor-pointer flex flex-col justify-between hover:border-sage-500 transition select-none ${alimentoSelecionadoChave === key ? 'selected' : ''}`;
+                card.onclick = () => selecionarAlimento(key);
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="text-2xl">${item.emoji}</span>
+                        <div class="overflow-hidden">
+                            <h4 class="text-xs font-bold text-sage-700 truncate">${item.nome}</h4>
+                            <span class="text-[10px] text-sage-500">100g</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] pt-1.5 border-t border-sage-100 text-sage-600 font-medium">
+                        <span>🔥 ${item.kcal} kcal</span>
+                        <span>💪 ${item.proteina}g</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Seleciona um alimento da lista
+        function selecionarAlimento(chave) {
+            alimentoSelecionadoChave = chave;
+            const item = alimentosDB[chave];
+
+            const display = document.getElementById('selectedFoodText');
+            const badge = document.getElementById('selectedFoodBadge');
+
+            display.textContent = `${item.emoji} ${item.nome}`;
+            display.classList.remove('text-gray-400');
+            display.classList.add('text-sage-700');
+            badge.classList.remove('hidden');
+
+            renderizarGridAlimentos();
+
+            // Foco no campo de gramas
+            const inputGramas = document.getElementById('inputGramas');
+            inputGramas.focus();
+        }
+
+        // Adiciona o alimento selecionado ao prato
+        function adicionarAlimento() {
+            if (!alimentoSelecionadoChave) {
+                mostrarModal('⚠️', 'Nenhum alimento selecionado', 'Por favor, selecione um alimento da lista antes de adicionar ao prato.');
+                return;
+            }
+
+            const inputGramas = document.getElementById('inputGramas');
+            const gramas = parseFloat(inputGramas.value);
+
+            if (isNaN(gramas) || gramas <= 0) {
+                mostrarModal('⚖️', 'Quantidade Inválida', 'Digite uma quantidade válida em gramas (ex: 150g).');
+                return;
+            }
+
+            const itemBase = alimentosDB[alimentoSelecionadoChave];
+
+            // Cálculo pela Regra de Três
+            const kcalCalculada = (gramas / 100) * itemBase.kcal;
+            const proteinaCalculada = (gramas / 100) * itemBase.proteina;
+
+            const itemPrato = {
+                id: Date.now(),
+                chave: alimentoSelecionadoChave,
+                nome: itemBase.nome,
+                emoji: itemBase.emoji,
+                gramas: gramas,
+                kcal: kcalCalculada,
+                proteina: proteinaCalculada
+            };
+
+            prato.push(itemPrato);
+
+            // Reseta input de gramas
+            inputGramas.value = '';
+
+            atualizarResumoPrato();
+        }
+
+        // Remove um item individual do prato
+        function removerItem(id) {
+            prato = prato.filter(item => item.id !== id);
+            atualizarResumoPrato();
+        }
+
+        // Limpa todo o prato
+        function limparPrato() {
+            if (prato.length === 0) return;
+            prato = [];
+            atualizarResumoPrato();
+        }
+
+        // Atualiza a exibição do resumo (Totais, Lista, Gráfico e Análise)
+        function atualizarResumoPrato() {
+            const plateList = document.getElementById('plateList');
+            const emptyPlateMessage = document.getElementById('emptyPlateMessage');
+            const totalKcalEl = document.getElementById('totalKcal');
+            const totalProteinaEl = document.getElementById('totalProteina');
+            const proteinBar = document.getElementById('proteinBar');
+            const proteinPercentageText = document.getElementById('proteinPercentageText');
+
+            let totalKcal = 0;
+            let totalProteina = 0;
+
+            if (prato.length === 0) {
+                if (plateList) {
+                    plateList.innerHTML = '';
+                    if (emptyPlateMessage) {
+                        plateList.appendChild(emptyPlateMessage);
+                        emptyPlateMessage.classList.remove('hidden');
+                    }
+                }
+                if (totalKcalEl) totalKcalEl.textContent = '0.0';
+                if (totalProteinaEl) totalProteinaEl.textContent = '0.0';
+                if (proteinBar) proteinBar.style.width = '0%';
+                if (proteinPercentageText) proteinPercentageText.textContent = '0%';
+                gerarAnaliseNutricional(0, 0);
+                return;
+            }
+
+            if (emptyPlateMessage) {
+                emptyPlateMessage.classList.add('hidden');
+            }
+            if (plateList) {
+                plateList.innerHTML = '';
+            }
+
+            prato.forEach(item => {
+                totalKcal += item.kcal;
+                totalProteina += item.proteina;
+
+                if (plateList) {
+                    const row = document.createElement('div');
+                    row.className = "bg-white border border-sage-100 p-2.5 rounded-xl flex items-center justify-between shadow-sm";
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-xl">${item.emoji}</span>
+                            <div>
+                                <h4 class="text-xs font-bold text-sage-700">${item.nome}</h4>
+                                <span class="text-[11px] text-sage-500">${item.gramas}g • ${item.kcal.toFixed(1)} kcal • ${item.proteina.toFixed(1)}g prot</span>
+                            </div>
+                        </div>
+                        <button onclick="removerItem(${item.id})" class="text-sage-400 hover:text-red-500 p-1.5 transition text-xs" title="Remover item">
+                            ✖
+                        </button>
+                    `;
+                    plateList.appendChild(row);
+                }
+            });
+
+            // Atualiza totais com checagem nula
+            if (totalKcalEl) totalKcalEl.textContent = totalKcal.toFixed(1);
+            if (totalProteinaEl) totalProteinaEl.textContent = totalProteina.toFixed(1);
+
+            // Atualiza barra de porcentagem
+            const metaProteina = 28;
+            const porcentagem = Math.min(Math.round((totalProteina / metaProteina) * 100), 100);
+            if (proteinBar) proteinBar.style.width = `${porcentagem}%`;
+            if (proteinPercentageText) proteinPercentageText.textContent = `${porcentagem}% de ~28g`;
+
+            // Gera Diagnóstico e Recomendações
+            gerarAnaliseNutricional(totalKcal, totalProteina);
+        }
+
+        // Gera a análise detalhada e indica o que falta ou sobrou no prato
+        function gerarAnaliseNutricional(kcal, proteina) {
+            const container = document.getElementById('analysisContent');
+            const badge = document.getElementById('analysisBadge');
+
+            if (!container || !badge) return;
+
+            if (kcal === 0 && proteina === 0) {
+                badge.className = "text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-600";
+                badge.textContent = "Aguardando dados...";
+                container.innerHTML = `
+                    <p class="text-xs text-sage-500 text-center py-4 border border-dashed border-sage-200 rounded-xl bg-white/50">
+                        Adicione os alimentos do seu prato para receber uma análise completa e dicas do que falta ou pode ser reposto!
+                    </p>`;
+                return;
+            }
+
+            let sugestoesHTML = "";
+            let statusTexto = "";
+            let badgeClass = "";
+
+            const kcalFalta = META_REFEICAO.kcalMin - kcal;
+            const kcalExcesso = kcal - META_REFEICAO.kcalMax;
+            const protFalta = META_REFEICAO.proteinaMin - proteina;
+
+            // Condição 1: Refeição Insuficiente (Abaixo da meta)
+            if (kcalFalta > 0 || protFalta > 0) {
+                statusTexto = "Refeição Abaixo do Recomendado";
+                badgeClass = "bg-amber-100 text-amber-800 border border-amber-200";
+
+                sugestoesHTML += `
+                    <div class="mb-3">
+                        <p class="text-xs font-semibold text-amber-900 flex items-center gap-1.5">
+                            <span>⚠️</span> O seu prato tem uma quantidade menor do que o ideal para uma refeição principal.
+                        </p>
+                        <div class="mt-2 text-xs text-amber-800 space-y-1 bg-amber-50/60 p-2.5 rounded-lg border border-amber-100">
+                            ${kcalFalta > 0 ? `<p>• Faltam aproximadamente <strong>${kcalFalta.toFixed(0)} kcal</strong> para atingir a energia mínima.</p>` : ''}
+                            ${protFalta > 0 ? `<p>• Faltam aproximadamente <strong>${protFalta.toFixed(1)} g de proteína</strong>.</p>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <span class="text-[11px] font-bold text-sage-700 uppercase tracking-wider block mb-1.5">💡 Sugestões para repor o que falta:</span>
+                        <div class="grid grid-cols-1 gap-1.5">
+                `;
+
+                if (protFalta > 0) {
+                    sugestoesHTML += `
+                        <div class="bg-white p-2 rounded-lg border border-sage-100 text-xs flex items-center justify-between">
+                            <span>🥚 <strong>1 Ovo Cozido (50g)</strong></span>
+                            <span class="text-sage-600 font-medium">+73 kcal | +6.6g prot</span>
+                        </div>
+                        <div class="bg-white p-2 rounded-lg border border-sage-100 text-xs flex items-center justify-between">
+                            <span>🫘 <strong>1 Concha de Feijão (100g)</strong></span>
+                            <span class="text-sage-600 font-medium">+76 kcal | +4.8g prot</span>
+                        </div>
+                    `;
+                }
+
+                if (kcalFalta > 0) {
+                    sugestoesHTML += `
+                        <div class="bg-white p-2 rounded-lg border border-sage-100 text-xs flex items-center justify-between">
+                            <span>🍌 <strong>1 Banana (100g)</strong> de sobremesa</span>
+                            <span class="text-sage-600 font-medium">+98 kcal | +1.3g prot</span>
+                        </div>
+                    `;
+                }
+
+                sugestoesHTML += `</div></div>`;
+
+            // Condição 2: Refeição Acima da Meta (Excesso)
+            } else if (kcalExcesso > 0) {
+                statusTexto = "Refeição Superavitária (Acima da Meta)";
+                badgeClass = "bg-blue-100 text-blue-800 border border-blue-200";
+
+                sugestoesHTML = `
+                    <div class="mb-2">
+                        <p class="text-xs font-semibold text-blue-900 flex items-center gap-1.5">
+                            <span>ℹ️</span> Seu prato superou a estimativa diária para uma única refeição.
+                        </p>
+                        <div class="mt-2 text-xs text-blue-800 bg-blue-50/60 p-2.5 rounded-lg border border-blue-100 leading-relaxed">
+                            <p>• Passou cerca de <strong>${kcalExcesso.toFixed(0)} kcal</strong> da média sugerida (~650 kcal).</p>
+                            <p class="mt-1.5 text-blue-900">
+                                <strong>Orientação consciente:</strong> Não se preocupe! Comer um pouco a mais em uma refeição é normal. O importante é manter o equilíbrio nas próximas refeições, priorizando saladas leves e mantendo-se hidratado.
+                            </p>
+                        </div>
+                    </div>
+                `;
+
+            // Condição 3: Refeição Equilibrada / Excelente
+            } else {
+                statusTexto = "Refeição Equilibrada! ✨";
+                badgeClass = "bg-emerald-100 text-emerald-800 border border-emerald-200";
+
+                sugestoesHTML = `
+                    <div class="bg-emerald-50/80 p-3 rounded-xl border border-emerald-100 text-xs text-emerald-900 leading-relaxed">
+                        <p class="font-bold flex items-center gap-1.5 text-emerald-900 mb-1">
+                            <span>✅</span> Parabéns! Seu prato está super bem balanceado.
+                        </p>
+                        <p>Você atingiu a proporção adequada de energia e proteínas necessárias para sustentar suas atividades escolares com saúde e disposição.</p>
+                    </div>
+                `;
+            }
+
+            badge.className = `text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${badgeClass}`;
+            badge.textContent = statusTexto;
+            container.innerHTML = sugestoesHTML;
+        }
+
+        // Sistema de Modal amigável (sem usar alert nativo)
+        function mostrarModal(icone, titulo, mensagem) {
+            document.getElementById('modalIcon').textContent = icone;
+            document.getElementById('modalTitle').textContent = titulo;
+            document.getElementById('modalMessage').textContent = mensagem;
+            const modal = document.getElementById('customModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function fecharModal() {
+            const modal = document.getElementById('customModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Abre o modal exibindo o código-fonte real da aplicação
+        function abrirModalCodigo() {
+            const modal = document.getElementById('codeModal');
+            const codeDisplay = document.getElementById('codeDisplay');
+            if (!codigoFonteOriginal) {
+                capturarCodigoFonte();
+            }
+            codeDisplay.textContent = codigoFonteOriginal;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Fecha o modal do código-fonte
+        function fecharModalCodigo() {
+            const modal = document.getElementById('codeModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        // Copia o código-fonte para a área de transferência
+        function copiarCodigoFonte() {
+            const textarea = document.createElement('textarea');
+            textarea.value = codigoFonteOriginal;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                const btn = document.getElementById('btnCopiarCodigo');
+                btn.innerHTML = '<span>✅</span> <span>Copiado!</span>';
+                setTimeout(() => {
+                    btn.innerHTML = '<span>📋</span> <span>Copiar Código</span>';
+                }, 2000);
+            } catch (err) {
+                mostrarModal('⚠️', 'Erro ao copiar', 'Não foi possível copiar o código automaticamente. Selecione o texto manualmente.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Permite fechar os modais pressionando a tecla ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                fecharModalCodigo();
+                fecharModal();
+            }
+        });
+    </script>
+</body>
+</html>
