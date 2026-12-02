@@ -558,11 +558,11 @@
                 card.onclick = () => selecionarAlimento(key);
 
                 card.innerHTML = `
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="text-2xl shrink-0">${item.emoji}</span>
+                    <div class="flex items-start gap-2 min-w-0">
+                        <span class="text-xl sm:text-2xl leading-none shrink-0 mt-0.5">${item.emoji}</span>
                         <div class="min-w-0">
-                            <h4 class="text-xs sm:text-sm font-bold text-sage-700 truncate">${item.nome}</h4>
-                            <span class="text-[11px] text-sage-500">100g</span>
+                            <h4 class="text-xs sm:text-sm font-bold text-sage-700 leading-snug line-clamp-2">${item.nome}</h4>
+                            <span class="text-[11px] text-sage-500 block mt-0.5">100g</span>
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] pt-2 border-t border-sage-100 text-sage-600 font-medium">
