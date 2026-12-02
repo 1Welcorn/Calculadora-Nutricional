@@ -2,12 +2,12 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Calculadora Nutricional Interativa - Projeto de Culminância</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts - Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
@@ -32,33 +32,51 @@
         }
     </script>
     <style>
+        html {
+            scroll-behavior: smooth;
+            -webkit-tap-highlight-color: transparent;
+        }
         body {
             background-color: #f8f6f0;
             background-image: radial-gradient(#e3ebe3 1px, transparent 1px);
             background-size: 20px 20px;
+            overflow-x: hidden;
         }
         .glass-card {
-            background: rgba(255, 255, 255, 0.88);
+            background: rgba(255, 255, 255, 0.9);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.7);
             box-shadow: 0 8px 32px 0 rgba(47, 62, 70, 0.06);
         }
         .food-card {
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                        box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                        border-color 0.2s ease,
+                        background-color 0.2s ease;
+            touch-action: manipulation;
         }
-        .food-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 20px rgba(53, 79, 82, 0.08);
+        @media (hover: hover) {
+            .food-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 20px rgba(53, 79, 82, 0.08);
+            }
+        }
+        .food-card:active {
+            transform: scale(0.98);
         }
         .food-card.selected {
             border-color: #52796f;
             background-color: #f4f7f4;
             box-shadow: 0 0 0 2px #52796f;
         }
+        .safe-bottom {
+            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+        }
         /* Barra de rolagem personalizada */
         ::-webkit-scrollbar {
             width: 8px;
+            height: 8px;
         }
         ::-webkit-scrollbar-track {
             background: #f8f6f0;
@@ -72,23 +90,23 @@
         }
     </style>
 </head>
-<body class="font-sans text-sage-700 min-h-screen flex flex-col justify-between antialiased selection:bg-sage-200">
+<body class="font-sans text-sage-700 min-h-[100dvh] flex flex-col justify-between antialiased selection:bg-sage-200">
 
     <!-- Navbar / Header -->
-    <header class="w-full pt-8 pb-6 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-5xl mx-auto text-center">
-            <div class="inline-flex items-center gap-2 bg-sage-100 text-sage-600 px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider mb-3 shadow-sm">
+    <header class="w-full pt-5 pb-4 sm:pt-8 sm:pb-6 px-3.5 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 bg-sage-100 text-sage-600 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wider mb-2.5 sm:mb-3 shadow-sm">
                 <span>🌱 Projeto Integrador • 2º Ano E.M.</span>
             </div>
-            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-sage-700 tracking-tight">
+            <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-sage-700 tracking-tight leading-tight">
                 Calculadora Nutricional
             </h1>
-            <p class="mt-3 text-base sm:text-lg text-sage-600 max-w-2xl mx-auto leading-relaxed">
+            <p class="mt-2 sm:mt-3 text-sm sm:text-base lg:text-lg text-sage-600 max-w-2xl mx-auto leading-relaxed px-1">
                 Descubra a quantidade de calorias e proteínas da sua refeição de forma simples, visual e consciente.
             </p>
             <!-- Botão para exibir o código-fonte aos visitantes/pais -->
-            <div class="mt-5 flex justify-center print:hidden">
-                <button onclick="abrirModalCodigo()" class="inline-flex items-center gap-2 bg-sage-700 hover:bg-sage-600 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-md hover:shadow-lg transition active:scale-[0.98]">
+            <div class="mt-4 sm:mt-5 flex justify-center print:hidden">
+                <button type="button" onclick="abrirModalCodigo()" class="inline-flex items-center justify-center gap-2 bg-sage-700 hover:bg-sage-600 text-white text-xs sm:text-sm font-medium px-4 py-2.5 min-h-[42px] rounded-xl shadow-md hover:shadow-lg transition active:scale-[0.98]">
                     <span>💻</span>
                     <span>Ver Código-Fonte (Bastidores do Projeto)</span>
                 </button>
@@ -97,70 +115,113 @@
     </header>
 
     <!-- Conteúdo Principal -->
-    <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex-grow mb-12">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <main class="max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 flex-grow mb-8 sm:mb-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-7 items-start">
 
-            <!-- Coluna Esquerda: Seleção de Alimentos e Adição (7 colunas no Desktop) -->
-            <section class="lg:col-span-7 flex flex-col gap-6">
-                
-                <!-- Card de Boas-Vindas & Busca/Gramas -->
-                <div class="glass-card rounded-2xl p-6 sm:p-7">
-                    <h2 class="text-xl font-bold text-sage-700 mb-1 flex items-center gap-2">
-                        <span>🥗</span> Monte o Seu Prato
-                    </h2>
-                    <p class="text-sm text-sage-600 mb-5">
-                        Escolha um alimento da lista abaixo e informe a quantidade em gramas.
-                    </p>
+            <!-- Coluna Esquerda: Seleção de Alimentos e Adição -->
+            <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-5 sm:gap-6 min-w-0">
+
+                <!-- Card de Boas-Vindas & Adição -->
+                <div id="painelAdicao" class="glass-card rounded-2xl p-4 sm:p-6 scroll-mt-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-4">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-sage-700 flex items-center gap-2">
+                                <span>🥗</span> Monte o Seu Prato
+                            </h2>
+                            <p class="text-xs sm:text-sm text-sage-600 mt-0.5">
+                                Toque em um alimento abaixo, informe o peso em gramas e adicione.
+                            </p>
+                        </div>
+                    </div>
 
                     <!-- Painel de Ação de Adicionar -->
-                    <div class="bg-sage-50/70 p-4 rounded-xl border border-sage-100 flex flex-col sm:flex-row items-center gap-3">
-                        <div class="w-full sm:w-1/2">
-                            <label class="block text-xs font-semibold text-sage-600 mb-1">Alimento Selecionado</label>
-                            <div id="selectedFoodDisplay" class="bg-white border border-sage-200 text-sage-700 text-sm font-medium rounded-lg p-2.5 flex items-center justify-between shadow-sm min-h-[42px]">
-                                <span id="selectedFoodText" class="text-gray-400">Clique em um item...</span>
-                                <span id="selectedFoodBadge" class="hidden text-xs bg-sage-100 text-sage-600 px-2 py-0.5 rounded font-normal">TACO</span>
+                    <div class="bg-sage-50/80 p-3.5 sm:p-4 rounded-xl border border-sage-100 flex flex-col gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                            <div class="sm:col-span-6">
+                                <label class="block text-xs font-semibold text-sage-600 mb-1.5">Alimento Selecionado</label>
+                                <div id="selectedFoodDisplay" class="bg-white border border-sage-200 text-sage-700 text-sm font-medium rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 shadow-sm min-h-[46px]">
+                                    <span id="selectedFoodText" class="text-gray-400 truncate">Toque em um item da lista...</span>
+                                    <span id="selectedFoodBadge" class="hidden shrink-0 text-[11px] bg-sage-100 text-sage-600 px-2 py-0.5 rounded-md font-semibold">TACO</span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:col-span-6 gap-2.5 sm:gap-3 items-end">
+                                <div>
+                                    <label for="inputGramas" class="block text-xs font-semibold text-sage-600 mb-1.5">Peso (g)</label>
+                                    <input
+                                        type="number"
+                                        inputmode="decimal"
+                                        id="inputGramas"
+                                        min="1"
+                                        max="2000"
+                                        step="any"
+                                        placeholder="Ex: 150"
+                                        class="w-full bg-white border border-sage-200 text-sage-700 text-base sm:text-sm rounded-xl px-3 py-2.5 min-h-[46px] focus:ring-2 focus:ring-sage-500 focus:border-sage-500 block shadow-sm outline-none transition"
+                                    />
+                                </div>
+
+                                <div>
+                                    <button type="button" id="btnAddFood" onclick="adicionarAlimento()" class="w-full bg-sage-500 hover:bg-sage-600 text-white font-semibold text-sm rounded-xl px-3 sm:px-4 py-2.5 min-h-[46px] shadow-md hover:shadow-lg transition flex items-center justify-center gap-1.5 active:scale-[0.98]">
+                                        <span>➕</span>
+                                        <span>Adicionar</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="w-full sm:w-1/4">
-                            <label for="inputGramas" class="block text-xs font-semibold text-sage-600 mb-1">Peso (g)</label>
-                            <input type="number" id="inputGramas" min="1" max="2000" placeholder="Ex: 150" class="w-full bg-white border border-sage-200 text-sage-700 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-sage-500 focus:border-sage-500 block shadow-sm outline-none transition" />
-                        </div>
-
-                        <div class="w-full sm:w-1/4 sm:self-end">
-                            <button id="btnAddFood" onclick="adicionarAlimento()" class="w-full bg-sage-500 hover:bg-sage-600 text-white font-medium text-sm rounded-lg px-4 py-2.5 shadow-md hover:shadow-lg transition flex items-center justify-center gap-1.5 active:scale-[0.98]">
-                                <span>➕ Add</span>
-                            </button>
+                        <!-- Atalhos rápidos de porção (ótimo para celular e PC) -->
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-1 print:hidden">
+                            <span class="text-[11px] font-medium text-sage-500 mr-0.5">Porções rápidas:</span>
+                            <button type="button" onclick="definirGramas(50)" class="text-xs font-medium bg-white hover:bg-sage-100 active:bg-sage-200 text-sage-700 border border-sage-200 px-2.5 py-1.5 min-h-[34px] rounded-lg transition">50g</button>
+                            <button type="button" onclick="definirGramas(100)" class="text-xs font-medium bg-white hover:bg-sage-100 active:bg-sage-200 text-sage-700 border border-sage-200 px-2.5 py-1.5 min-h-[34px] rounded-lg transition">100g</button>
+                            <button type="button" onclick="definirGramas(150)" class="text-xs font-medium bg-white hover:bg-sage-100 active:bg-sage-200 text-sage-700 border border-sage-200 px-2.5 py-1.5 min-h-[34px] rounded-lg transition">150g</button>
+                            <button type="button" onclick="definirGramas(200)" class="text-xs font-medium bg-white hover:bg-sage-100 active:bg-sage-200 text-sage-700 border border-sage-200 px-2.5 py-1.5 min-h-[34px] rounded-lg transition">200g</button>
+                            <button type="button" onclick="definirGramas(250)" class="text-xs font-medium bg-white hover:bg-sage-100 active:bg-sage-200 text-sage-700 border border-sage-200 px-2.5 py-1.5 min-h-[34px] rounded-lg transition">250g</button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Lista de Cards de Alimentos (Grid) -->
-                <div class="glass-card rounded-2xl p-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-base font-bold text-sage-700 flex items-center gap-2">
-                            <span>📖</span> Tabela de Alimentos Disponíveis
-                        </h3>
-                        <span class="text-xs bg-sage-100 text-sage-600 font-medium px-2.5 py-1 rounded-full">
-                            Valores por 100g
-                        </span>
+                <!-- Lista de Cards de Alimentos (Grid Responsivo sem scroll preso no celular) -->
+                <div class="glass-card rounded-2xl p-4 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div class="flex items-center justify-between sm:justify-start gap-2.5">
+                            <h3 class="text-base sm:text-lg font-bold text-sage-700 flex items-center gap-2">
+                                <span>📖</span> Tabela de Alimentos
+                            </h3>
+                            <span class="text-[11px] sm:text-xs bg-sage-100 text-sage-600 font-medium px-2.5 py-1 rounded-full shrink-0">
+                                Por 100g
+                            </span>
+                        </div>
+
+                        <!-- Campo de busca rápida -->
+                        <div class="relative w-full sm:w-56 print:hidden">
+                            <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sage-400 text-sm">🔍</span>
+                            <input
+                                type="search"
+                                id="foodSearch"
+                                oninput="renderizarGridAlimentos()"
+                                placeholder="Buscar alimento..."
+                                aria-label="Buscar alimento"
+                                class="w-full bg-white border border-sage-200 text-sage-700 text-base sm:text-xs rounded-xl pl-9 pr-3 py-2 min-h-[40px] focus:ring-2 focus:ring-sage-500 focus:border-sage-500 outline-none transition"
+                            />
+                        </div>
                     </div>
 
-                    <div id="foodGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[380px] overflow-y-auto pr-1">
+                    <div id="foodGrid" class="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-2.5 sm:gap-3">
                         <!-- Os cards de alimentos serão gerados dinamicamente via JS -->
                     </div>
                 </div>
 
                 <!-- Card de Explicação Pedagógica: A Regra de Três -->
-                <div class="glass-card rounded-2xl p-6 bg-gradient-to-br from-white to-sage-50">
+                <div class="glass-card rounded-2xl p-4 sm:p-6 bg-gradient-to-br from-white to-sage-50">
                     <div class="flex items-start gap-3">
-                        <div class="p-2 bg-sage-100 text-sage-600 rounded-lg text-xl">💡</div>
-                        <div>
+                        <div class="p-2 bg-sage-100 text-sage-600 rounded-xl text-xl shrink-0">💡</div>
+                        <div class="min-w-0">
                             <h4 class="text-sm font-bold text-sage-700">Como o programa faz o cálculo?</h4>
-                            <p class="text-xs text-sage-600 mt-1 leading-relaxed">
+                            <p class="text-xs sm:text-sm text-sage-600 mt-1 leading-relaxed">
                                 Usamos a famosa <strong class="text-sage-700">Regra de Três</strong>! Se a Tabela TACO diz que 100g de alimento têm <strong class="text-sage-700">X</strong> calorias, para saber o valor de <strong class="text-sage-700">Y</strong> gramas o programa calcula:
                             </p>
-                            <div class="mt-2 text-xs font-mono bg-white/80 border border-sage-200 p-2 rounded-lg text-sage-700 inline-block shadow-sm">
+                            <div class="mt-2.5 text-[11px] sm:text-xs font-mono bg-white/90 border border-sage-200 px-3 py-2 rounded-xl text-sage-700 inline-block max-w-full overflow-x-auto shadow-sm">
                                 Valor Final = ( Gramas Desejadas / 100 ) × Valor na Tabela
                             </div>
                         </div>
@@ -169,84 +230,87 @@
 
             </section>
 
-            <!-- Coluna Direita: Resumo do Prato e Gráficos (5 colunas no Desktop) -->
-            <section class="lg:col-span-5 flex flex-col gap-6">
+            <!-- Coluna Direita: Resumo do Prato e Diagnóstico (Fixa ao rolar no PC) -->
+            <section id="resumoRefeicao" class="lg:col-span-5 xl:col-span-4 flex flex-col gap-5 sm:gap-6 lg:sticky lg:top-6 scroll-mt-4 min-w-0">
 
                 <!-- Resumo dos Totais -->
-                <div class="glass-card rounded-2xl p-6 border-t-4 border-t-sage-500">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-xl font-bold text-sage-700 flex items-center gap-2">
+                <div class="glass-card rounded-2xl p-4 sm:p-6 border-t-4 border-t-sage-500">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <h2 class="text-lg sm:text-xl font-bold text-sage-700 flex items-center gap-2">
                             <span>🍽️</span> Resumo da Refeição
                         </h2>
-                        <button onclick="limparPrato()" class="text-xs text-red-500 hover:text-red-700 font-medium transition hover:underline">
+                        <button type="button" onclick="limparPrato()" class="text-xs text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 font-semibold px-2.5 py-1.5 min-h-[34px] rounded-lg transition print:hidden">
                             Limpar Prato
                         </button>
                     </div>
 
                     <!-- Cards Estatísticos -->
-                    <div class="grid grid-cols-2 gap-3 mb-6">
-                        <div class="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-100 p-4 rounded-xl text-center">
-                            <span class="text-xs font-semibold text-amber-700 uppercase tracking-wider block mb-1">🔥 Calorias</span>
-                            <span id="totalKcal" class="text-2xl sm:text-3xl font-extrabold text-amber-900">0.0</span>
+                    <div class="grid grid-cols-2 gap-3 mb-5">
+                        <div class="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-100 p-3.5 sm:p-4 rounded-xl text-center">
+                            <span class="text-[11px] sm:text-xs font-semibold text-amber-700 uppercase tracking-wider block mb-1">🔥 Calorias</span>
+                            <span id="totalKcal" class="text-2xl sm:text-3xl font-extrabold text-amber-900 tabular-nums">0.0</span>
                             <span class="text-xs text-amber-600 block mt-0.5">kcal</span>
                         </div>
 
-                        <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100 p-4 rounded-xl text-center">
-                            <span class="text-xs font-semibold text-emerald-700 uppercase tracking-wider block mb-1">💪 Proteínas</span>
-                            <span id="totalProteina" class="text-2xl sm:text-3xl font-extrabold text-emerald-900">0.0</span>
+                        <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100 p-3.5 sm:p-4 rounded-xl text-center">
+                            <span class="text-[11px] sm:text-xs font-semibold text-emerald-700 uppercase tracking-wider block mb-1">💪 Proteínas</span>
+                            <span id="totalProteina" class="text-2xl sm:text-3xl font-extrabold text-emerald-900 tabular-nums">0.0</span>
                             <span class="text-xs text-emerald-600 block mt-0.5">gramas</span>
                         </div>
                     </div>
 
                     <!-- Lista de Itens no Prato -->
-                    <h3 class="text-xs font-bold text-sage-600 uppercase tracking-wider mb-2">Itens Selecionados</h3>
-                    <div id="plateList" class="space-y-2 mb-6 max-h-[220px] overflow-y-auto pr-1">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-bold text-sage-600 uppercase tracking-wider">Itens Selecionados</h3>
+                        <span id="plateCountBadge" class="text-[11px] font-semibold text-sage-600 bg-sage-100 px-2 py-0.5 rounded-full">0 itens</span>
+                    </div>
+                    <div id="plateList" class="space-y-2 mb-5 lg:max-h-[260px] lg:overflow-y-auto lg:pr-1">
                         <!-- Mensagem quando está vazio -->
-                        <div id="emptyPlateMessage" class="text-center py-8 text-sage-500 border border-dashed border-sage-200 rounded-xl bg-white/40">
+                        <div id="emptyPlateMessage" class="text-center py-7 px-3 text-sage-500 border border-dashed border-sage-200 rounded-xl bg-white/50">
                             <span class="text-2xl block mb-1">🥣</span>
-                            <p class="text-xs">Seu prato está vazio.</p>
-                            <p class="text-[11px] text-sage-400 mt-0.5">Adicione alimentos da lista ao lado!</p>
+                            <p class="text-xs font-medium">Seu prato está vazio.</p>
+                            <p class="text-[11px] text-sage-400 mt-0.5">Selecione alimentos da tabela para montar sua refeição!</p>
                         </div>
                     </div>
 
                     <!-- Comparador Visual / Meta Sugerida Pedagógica -->
                     <div class="pt-4 border-t border-sage-100">
-                        <div class="flex justify-between text-xs text-sage-600 mb-1 font-medium">
+                        <div class="flex justify-between items-center gap-2 text-xs text-sage-600 mb-1.5 font-medium">
                             <span>Estimativa de Proteína no Prato</span>
-                            <span id="proteinPercentageText">0%</span>
+                            <span id="proteinPercentageText" class="shrink-0 font-semibold text-sage-700">0%</span>
                         </div>
                         <div class="w-full bg-sage-100 rounded-full h-2.5 overflow-hidden">
                             <div id="proteinBar" class="bg-sage-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
                         </div>
-                        <p class="text-[10px] text-sage-500 mt-1.5 text-right">*Baseado em uma referência média pedagógica de 28g por refeição principal.</p>
+                        <p class="text-[11px] text-sage-500 mt-1.5 text-right">*Referência média pedagógica de 28g por refeição principal.</p>
                     </div>
 
                     <!-- Botão Imprimir / Exportar resumo para a apresentação -->
-                    <button onclick="window.print()" class="mt-5 w-full bg-white hover:bg-sage-50 border border-sage-200 text-sage-700 text-xs font-semibold py-2.5 rounded-lg shadow-sm transition flex items-center justify-center gap-2 print:hidden">
+                    <button type="button" onclick="window.print()" class="mt-5 w-full bg-white hover:bg-sage-50 border border-sage-200 text-sage-700 text-xs sm:text-sm font-semibold py-2.5 min-h-[44px] rounded-xl shadow-sm transition flex items-center justify-center gap-2 print:hidden active:scale-[0.99]">
                         <span>🖨️</span> Imprimir / Copiar para o Cartaz
                     </button>
                 </div>
 
                 <!-- Painel de Análise e Recomendação Nutricional -->
-                <div id="analysisPanel" class="glass-card rounded-2xl p-5 border-t-4 border-t-blue-400 bg-gradient-to-br from-white to-blue-50/30">
-                    <div class="flex items-center justify-between mb-3">
+                <div id="analysisPanel" class="glass-card rounded-2xl p-4 sm:p-5 border-t-4 border-t-blue-400 bg-gradient-to-br from-white to-blue-50/30">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <h3 class="text-sm font-bold text-sage-700 flex items-center gap-2">
                             <span>📊</span> Diagnóstico e Recomendações
                         </h3>
-                        <span id="analysisBadge" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-600">Aguardando dados...</span>
+                        <span id="analysisBadge" class="text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-600">Aguardando dados...</span>
                     </div>
 
                     <div id="analysisContent">
-                        <p class="text-xs text-sage-500 text-center py-4 border border-dashed border-sage-200 rounded-xl bg-white/50">
+                        <p class="text-xs text-sage-500 text-center py-4 px-3 border border-dashed border-sage-200 rounded-xl bg-white/50">
                             Adicione os alimentos do seu prato para receber uma análise completa e dicas do que falta ou pode ser reposto!
                         </p>
                     </div>
                 </div>
 
                 <!-- Aviso Ético e Acessibilidade -->
-                <div class="glass-card rounded-2xl p-5 border-l-4 border-l-amber-400 bg-amber-50/30">
+                <div class="glass-card rounded-2xl p-4 sm:p-5 border-l-4 border-l-amber-400 bg-amber-50/30">
                     <div class="flex items-start gap-3">
-                        <span class="text-amber-600 text-lg">🛡️</span>
+                        <span class="text-amber-600 text-lg shrink-0">🛡️</span>
                         <div>
                             <h4 class="text-xs font-bold text-amber-900 uppercase tracking-wider">Aviso Ético e Nutricional</h4>
                             <p class="text-xs text-amber-800 mt-1 leading-relaxed">
@@ -261,9 +325,37 @@
         </div>
     </main>
 
+    <!-- Barra Fixa Inferior no Celular / Tablet (< lg) -->
+    <div id="mobileSummaryBar" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-sage-200 shadow-[0_-6px_24px_rgba(47,62,70,0.10)] px-3.5 pt-2.5 safe-bottom print:hidden">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 sm:gap-5 min-w-0">
+                <div class="min-w-0">
+                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-amber-700">🔥 Calorias</span>
+                    <span class="text-sm sm:text-base font-extrabold text-amber-900 tabular-nums"><span id="mobileTotalKcal">0.0</span> <span class="text-[11px] font-medium text-amber-700">kcal</span></span>
+                </div>
+                <div class="h-7 w-px bg-sage-200 shrink-0"></div>
+                <div class="min-w-0">
+                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-700">💪 Proteínas</span>
+                    <span class="text-sm sm:text-base font-extrabold text-emerald-900 tabular-nums"><span id="mobileTotalProteina">0.0</span> <span class="text-[11px] font-medium text-emerald-700">g</span></span>
+                </div>
+            </div>
+            <button type="button" onclick="irParaResumo()" class="shrink-0 bg-sage-600 hover:bg-sage-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 min-h-[42px] rounded-xl shadow-sm transition flex items-center gap-1.5">
+                <span>🍽️ Ver Prato</span>
+                <span id="mobileItemCount" class="bg-white/20 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-md tabular-nums">0</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Notificação Toast (feedback rápido ao adicionar/remover) -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-20 lg:bottom-6 right-3.5 sm:right-6 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 print:hidden">
+        <div class="bg-sage-700 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl border border-sage-600 flex items-center gap-2 max-w-[calc(100vw-2rem)]">
+            <span id="toastText">Item atualizado</span>
+        </div>
+    </div>
+
     <!-- Rodapé -->
-    <footer class="w-full bg-sage-600 text-white py-6 px-4 mt-auto">
-        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-sage-100">
+    <footer class="w-full bg-sage-600 text-white py-6 pb-24 lg:pb-6 px-4 mt-auto">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs text-sage-100">
             <div class="text-center sm:text-left">
                 <p class="font-semibold text-white">Projeto Integrador: Calculadora Nutricional</p>
                 <p class="text-sage-200 text-[11px] mt-0.5">Tecnologia, Acessibilidade e Qualidade de Vida • Ensino Médio</p>
@@ -275,42 +367,44 @@
     </footer>
 
     <!-- Caixa de Mensagem Modal Customizada (Sem usar alert()) -->
-    <div id="customModal" class="fixed inset-0 bg-sage-700/40 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div id="customModal" onclick="if(event.target === this) fecharModal()" class="fixed inset-0 bg-sage-700/40 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
         <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-sage-100 text-center">
             <div id="modalIcon" class="text-3xl mb-2">⚠️</div>
             <h3 id="modalTitle" class="text-base font-bold text-sage-700">Atenção</h3>
-            <p id="modalMessage" class="text-xs text-sage-600 mt-2 mb-5 leading-relaxed">Por favor, selecione um alimento e digite uma quantidade válida em gramas.</p>
-            <button onclick="fecharModal()" class="w-full bg-sage-500 hover:bg-sage-600 text-white font-medium text-xs py-2.5 rounded-lg transition shadow">
+            <p id="modalMessage" class="text-xs sm:text-sm text-sage-600 mt-2 mb-5 leading-relaxed">Por favor, selecione um alimento e digite uma quantidade válida em gramas.</p>
+            <button type="button" onclick="fecharModal()" class="w-full bg-sage-500 hover:bg-sage-600 text-white font-semibold text-sm py-2.5 min-h-[44px] rounded-xl transition shadow">
                 Entendido
             </button>
         </div>
     </div>
 
     <!-- Modal Visualizador de Código-Fonte -->
-    <div id="codeModal" onclick="if(event.target === this) fecharModalCodigo()" class="fixed inset-0 bg-sage-700/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-6 z-50 print:hidden">
-        <div class="bg-slate-900 text-slate-100 rounded-2xl w-full max-w-4xl max-h-[88vh] flex flex-col shadow-2xl border border-slate-700 overflow-hidden">
+    <div id="codeModal" onclick="if(event.target === this) fecharModalCodigo()" class="fixed inset-0 bg-sage-700/60 backdrop-blur-sm hidden items-center justify-center p-2.5 sm:p-6 z-50 print:hidden">
+        <div class="bg-slate-900 text-slate-100 rounded-2xl w-full max-w-5xl max-h-[90dvh] flex flex-col shadow-2xl border border-slate-700 overflow-hidden">
             <!-- Cabeçalho do Visualizador -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 bg-slate-800 border-b border-slate-700">
-                <div>
-                    <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                        <span>💻</span> Código-Fonte da Aplicação <span class="text-[11px] font-mono font-normal bg-slate-700 text-emerald-300 px-2 py-0.5 rounded">index.html</span>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 bg-slate-800 border-b border-slate-700">
+                <div class="min-w-0">
+                    <h3 class="text-sm sm:text-base font-bold text-white flex flex-wrap items-center gap-2">
+                        <span>💻</span>
+                        <span>Código-Fonte da Aplicação</span>
+                        <span class="text-[11px] font-mono font-normal bg-slate-700 text-emerald-300 px-2 py-0.5 rounded">index.html</span>
                     </h3>
                     <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
                         Este arquivo único reúne a estrutura (HTML), o design (CSS/Tailwind) e a lógica de cálculo (JavaScript).
                     </p>
                 </div>
-                <div class="flex items-center gap-2 self-end sm:self-center">
-                    <button id="btnCopiarCodigo" onclick="copiarCodigoFonte()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm">
+                <div class="flex items-center gap-2 self-stretch sm:self-center shrink-0">
+                    <button type="button" id="btnCopiarCodigo" onclick="copiarCodigoFonte()" class="flex-1 sm:flex-none justify-center bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 min-h-[38px] rounded-lg transition flex items-center gap-1.5 shadow-sm">
                         <span>📋</span> <span>Copiar Código</span>
                     </button>
-                    <button onclick="fecharModalCodigo()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg transition" title="Fechar visualizador">
+                    <button type="button" onclick="fecharModalCodigo()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold px-3 py-2 min-h-[38px] rounded-lg transition" title="Fechar visualizador">
                         ✖ Fechar
                     </button>
                 </div>
             </div>
 
             <!-- Área de Exibição do Código -->
-            <div class="p-4 sm:p-5 overflow-auto flex-grow bg-slate-950">
+            <div class="p-3.5 sm:p-5 overflow-auto flex-grow bg-slate-950">
                 <pre class="text-[11px] sm:text-xs font-mono text-emerald-300 leading-relaxed whitespace-pre"><code id="codeDisplay">Carregando código-fonte...</code></pre>
             </div>
         </div>
@@ -349,6 +443,15 @@
         let alimentoSelecionadoChave = null;
         let prato = [];
         let codigoFonteOriginal = '';
+        let toastTimer = null;
+
+        // Normaliza texto para busca sem acentos
+        function normalizarTexto(texto) {
+            return texto
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+        }
 
         // Captura o código-fonte limpo da página antes das renderizações dinâmicas
         function capturarCodigoFonte() {
@@ -367,30 +470,104 @@
             capturarCodigoFonte();
             renderizarGridAlimentos();
             atualizarResumoPrato();
+
+            const inputGramas = document.getElementById('inputGramas');
+            if (inputGramas) {
+                inputGramas.addEventListener('keydown', function(event) {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        adicionarAlimento();
+                    }
+                });
+            }
         };
+
+        // Exibe toast discreto de feedback
+        function mostrarToast(mensagem) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toastText');
+            if (!toast || !toastText) return;
+
+            toastText.textContent = mensagem;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
+        }
+
+        // Preenche rapidamente o campo de gramas com atalhos
+        function definirGramas(valor) {
+            const inputGramas = document.getElementById('inputGramas');
+            if (!inputGramas) return;
+            inputGramas.value = valor;
+            if (alimentoSelecionadoChave) {
+                adicionarAlimento();
+            } else {
+                inputGramas.focus();
+                mostrarToast('Agora selecione um alimento na tabela abaixo.');
+            }
+        }
+
+        // Rola suavemente até o resumo da refeição (usado na barra fixa mobile)
+        function irParaResumo() {
+            const resumo = document.getElementById('resumoRefeicao');
+            if (resumo) {
+                resumo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
 
         // Renderiza a lista visual de alimentos em formato de Grid de Cards
         function renderizarGridAlimentos() {
             const grid = document.getElementById('foodGrid');
+            const searchInput = document.getElementById('foodSearch');
+            const filtro = searchInput ? normalizarTexto(searchInput.value.trim()) : '';
+
             grid.innerHTML = '';
 
-            Object.keys(alimentosDB).forEach(key => {
+            const chavesFiltradas = Object.keys(alimentosDB).filter(key => {
+                if (!filtro) return true;
                 const item = alimentosDB[key];
-                const card = document.createElement('div');
-                card.className = `food-card bg-white border border-sage-200 p-3 rounded-xl cursor-pointer flex flex-col justify-between hover:border-sage-500 transition select-none ${alimentoSelecionadoChave === key ? 'selected' : ''}`;
+                return normalizarTexto(item.nome).includes(filtro) || normalizarTexto(key).includes(filtro);
+            });
+
+            if (chavesFiltradas.length === 0) {
+                const emptyDiv = document.createElement('div');
+                emptyDiv.className = 'col-span-full text-center py-8 px-4 text-sage-500 border border-dashed border-sage-200 rounded-xl bg-white/50';
+                const pTitle = document.createElement('p');
+                pTitle.className = 'text-sm font-medium';
+                pTitle.textContent = `Nenhum alimento encontrado para "${searchInput ? searchInput.value : ''}".`;
+                const pHint = document.createElement('p');
+                pHint.className = 'text-xs text-sage-400 mt-1';
+                pHint.textContent = 'Tente buscar por arroz, feijão, frango, ovo ou salada.';
+                emptyDiv.appendChild(pTitle);
+                emptyDiv.appendChild(pHint);
+                grid.appendChild(emptyDiv);
+                return;
+            }
+
+            chavesFiltradas.forEach(key => {
+                const item = alimentosDB[key];
+                const isSelected = alimentoSelecionadoChave === key;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = `food-card text-left w-full bg-white border border-sage-200 p-3 rounded-xl cursor-pointer flex flex-col justify-between gap-2 hover:border-sage-500 transition select-none ${isSelected ? 'selected' : ''}`;
                 card.onclick = () => selecionarAlimento(key);
 
                 card.innerHTML = `
-                    <div class="flex items-center gap-2 mb-1.5">
-                        <span class="text-2xl">${item.emoji}</span>
-                        <div class="overflow-hidden">
-                            <h4 class="text-xs font-bold text-sage-700 truncate">${item.nome}</h4>
-                            <span class="text-[10px] text-sage-500">100g</span>
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-2xl shrink-0">${item.emoji}</span>
+                        <div class="min-w-0">
+                            <h4 class="text-xs sm:text-sm font-bold text-sage-700 truncate">${item.nome}</h4>
+                            <span class="text-[11px] text-sage-500">100g</span>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between text-[11px] pt-1.5 border-t border-sage-100 text-sage-600 font-medium">
-                        <span>🔥 ${item.kcal} kcal</span>
-                        <span>💪 ${item.proteina}g</span>
+                    <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] pt-2 border-t border-sage-100 text-sage-600 font-medium">
+                        <span class="whitespace-nowrap">🔥 ${item.kcal} kcal</span>
+                        <span class="whitespace-nowrap">💪 ${item.proteina}g</span>
                     </div>
                 `;
                 grid.appendChild(card);
@@ -412,9 +589,20 @@
 
             renderizarGridAlimentos();
 
-            // Foco no campo de gramas
+            // Em telas menores, traz o painel de adição suavemente para a tela se estiver fora de vista
+            const painel = document.getElementById('painelAdicao');
+            if (painel && window.innerWidth < 1024) {
+                const rect = painel.getBoundingClientRect();
+                if (rect.top < 0 || rect.bottom > window.innerHeight) {
+                    painel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+
+            // Foco no campo de gramas (em desktop ou se já visível)
             const inputGramas = document.getElementById('inputGramas');
-            inputGramas.focus();
+            if (inputGramas) {
+                inputGramas.focus({ preventScroll: true });
+            }
         }
 
         // Adiciona o alimento selecionado ao prato
@@ -428,7 +616,7 @@
             const gramas = parseFloat(inputGramas.value);
 
             if (isNaN(gramas) || gramas <= 0) {
-                mostrarModal('⚖️', 'Quantidade Inválida', 'Digite uma quantidade válida em gramas (ex: 150g).');
+                mostrarModal('⚖️', 'Quantidade Inválida', 'Digite uma quantidade válida em gramas (ex: 150g) ou use os botões de porções rápidas.');
                 return;
             }
 
@@ -439,7 +627,7 @@
             const proteinaCalculada = (gramas / 100) * itemBase.proteina;
 
             const itemPrato = {
-                id: Date.now(),
+                id: Date.now() + Math.floor(Math.random() * 1000),
                 chave: alimentoSelecionadoChave,
                 nome: itemBase.nome,
                 emoji: itemBase.emoji,
@@ -454,12 +642,17 @@
             inputGramas.value = '';
 
             atualizarResumoPrato();
+            mostrarToast(`✅ ${itemBase.nome} (${gramas}g) adicionado!`);
         }
 
         // Remove um item individual do prato
         function removerItem(id) {
+            const removido = prato.find(item => item.id === id);
             prato = prato.filter(item => item.id !== id);
             atualizarResumoPrato();
+            if (removido) {
+                mostrarToast(`🗑️ ${removido.nome} removido do prato.`);
+            }
         }
 
         // Limpa todo o prato
@@ -467,19 +660,31 @@
             if (prato.length === 0) return;
             prato = [];
             atualizarResumoPrato();
+            mostrarToast('🧹 Prato limpo.');
         }
 
-        // Atualiza a exibição do resumo (Totais, Lista, Gráfico e Análise)
+        // Atualiza a exibição do resumo (Totais, Lista, Barra Mobile, Gráfico e Análise)
         function atualizarResumoPrato() {
             const plateList = document.getElementById('plateList');
             const emptyPlateMessage = document.getElementById('emptyPlateMessage');
             const totalKcalEl = document.getElementById('totalKcal');
             const totalProteinaEl = document.getElementById('totalProteina');
+            const mobileTotalKcalEl = document.getElementById('mobileTotalKcal');
+            const mobileTotalProteinaEl = document.getElementById('mobileTotalProteina');
+            const mobileItemCountEl = document.getElementById('mobileItemCount');
+            const plateCountBadge = document.getElementById('plateCountBadge');
             const proteinBar = document.getElementById('proteinBar');
             const proteinPercentageText = document.getElementById('proteinPercentageText');
 
             let totalKcal = 0;
             let totalProteina = 0;
+
+            if (plateCountBadge) {
+                plateCountBadge.textContent = prato.length === 1 ? '1 item' : `${prato.length} itens`;
+            }
+            if (mobileItemCountEl) {
+                mobileItemCountEl.textContent = prato.length;
+            }
 
             if (prato.length === 0) {
                 if (plateList) {
@@ -491,6 +696,8 @@
                 }
                 if (totalKcalEl) totalKcalEl.textContent = '0.0';
                 if (totalProteinaEl) totalProteinaEl.textContent = '0.0';
+                if (mobileTotalKcalEl) mobileTotalKcalEl.textContent = '0.0';
+                if (mobileTotalProteinaEl) mobileTotalProteinaEl.textContent = '0.0';
                 if (proteinBar) proteinBar.style.width = '0%';
                 if (proteinPercentageText) proteinPercentageText.textContent = '0%';
                 gerarAnaliseNutricional(0, 0);
@@ -510,16 +717,16 @@
 
                 if (plateList) {
                     const row = document.createElement('div');
-                    row.className = "bg-white border border-sage-100 p-2.5 rounded-xl flex items-center justify-between shadow-sm";
+                    row.className = "bg-white border border-sage-100 p-2.5 sm:p-3 rounded-xl flex items-center justify-between gap-2 shadow-sm";
                     row.innerHTML = `
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-xl">${item.emoji}</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-sage-700">${item.nome}</h4>
-                                <span class="text-[11px] text-sage-500">${item.gramas}g • ${item.kcal.toFixed(1)} kcal • ${item.proteina.toFixed(1)}g prot</span>
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-xl shrink-0">${item.emoji}</span>
+                            <div class="min-w-0">
+                                <h4 class="text-xs sm:text-sm font-bold text-sage-700 truncate">${item.nome}</h4>
+                                <span class="text-[11px] sm:text-xs text-sage-500 block">${item.gramas}g • ${item.kcal.toFixed(1)} kcal • ${item.proteina.toFixed(1)}g prot</span>
                             </div>
                         </div>
-                        <button onclick="removerItem(${item.id})" class="text-sage-400 hover:text-red-500 p-1.5 transition text-xs" title="Remover item">
+                        <button type="button" onclick="removerItem(${item.id})" class="shrink-0 text-sage-400 hover:text-red-600 hover:bg-red-50 w-9 h-9 rounded-lg flex items-center justify-center transition text-sm print:hidden" title="Remover item" aria-label="Remover ${item.nome}">
                             ✖
                         </button>
                     `;
@@ -530,6 +737,8 @@
             // Atualiza totais com checagem nula
             if (totalKcalEl) totalKcalEl.textContent = totalKcal.toFixed(1);
             if (totalProteinaEl) totalProteinaEl.textContent = totalProteina.toFixed(1);
+            if (mobileTotalKcalEl) mobileTotalKcalEl.textContent = totalKcal.toFixed(1);
+            if (mobileTotalProteinaEl) mobileTotalProteinaEl.textContent = totalProteina.toFixed(1);
 
             // Atualiza barra de porcentagem
             const metaProteina = 28;
@@ -549,10 +758,10 @@
             if (!container || !badge) return;
 
             if (kcal === 0 && proteina === 0) {
-                badge.className = "text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-600";
+                badge.className = "text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-600";
                 badge.textContent = "Aguardando dados...";
                 container.innerHTML = `
-                    <p class="text-xs text-sage-500 text-center py-4 border border-dashed border-sage-200 rounded-xl bg-white/50">
+                    <p class="text-xs text-sage-500 text-center py-4 px-3 border border-dashed border-sage-200 rounded-xl bg-white/50">
                         Adicione os alimentos do seu prato para receber uma análise completa e dicas do que falta ou pode ser reposto!
                     </p>`;
                 return;
@@ -568,13 +777,14 @@
 
             // Condição 1: Refeição Insuficiente (Abaixo da meta)
             if (kcalFalta > 0 || protFalta > 0) {
-                statusTexto = "Refeição Abaixo do Recomendado";
+                statusTexto = "Abaixo do Recomendado";
                 badgeClass = "bg-amber-100 text-amber-800 border border-amber-200";
 
                 sugestoesHTML += `
                     <div class="mb-3">
-                        <p class="text-xs font-semibold text-amber-900 flex items-center gap-1.5">
-                            <span>⚠️</span> O seu prato tem uma quantidade menor do que o ideal para uma refeição principal.
+                        <p class="text-xs font-semibold text-amber-900 flex items-start gap-1.5">
+                            <span class="shrink-0">⚠️</span>
+                            <span>O seu prato tem uma quantidade menor do que o ideal para uma refeição principal.</span>
                         </p>
                         <div class="mt-2 text-xs text-amber-800 space-y-1 bg-amber-50/60 p-2.5 rounded-lg border border-amber-100">
                             ${kcalFalta > 0 ? `<p>• Faltam aproximadamente <strong>${kcalFalta.toFixed(0)} kcal</strong> para atingir a energia mínima.</p>` : ''}
@@ -589,11 +799,11 @@
 
                 if (protFalta > 0) {
                     sugestoesHTML += `
-                        <div class="bg-white p-2 rounded-lg border border-sage-100 text-xs flex items-center justify-between">
+                        <div class="bg-white p-2.5 rounded-lg border border-sage-100 text-xs flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                             <span>🥚 <strong>1 Ovo Cozido (50g)</strong></span>
                             <span class="text-sage-600 font-medium">+73 kcal | +6.6g prot</span>
                         </div>
-                        <div class="bg-white p-2 rounded-lg border border-sage-100 text-xs flex items-center justify-between">
+                        <div class="bg-white p-2.5 rounded-lg border border-sage-100 text-xs flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                             <span>🫘 <strong>1 Concha de Feijão (100g)</strong></span>
                             <span class="text-sage-600 font-medium">+76 kcal | +4.8g prot</span>
                         </div>
@@ -602,7 +812,7 @@
 
                 if (kcalFalta > 0) {
                     sugestoesHTML += `
-                        <div class="bg-white p-2 rounded-lg border border-sage-100 text-xs flex items-center justify-between">
+                        <div class="bg-white p-2.5 rounded-lg border border-sage-100 text-xs flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                             <span>🍌 <strong>1 Banana (100g)</strong> de sobremesa</span>
                             <span class="text-sage-600 font-medium">+98 kcal | +1.3g prot</span>
                         </div>
@@ -613,13 +823,14 @@
 
             // Condição 2: Refeição Acima da Meta (Excesso)
             } else if (kcalExcesso > 0) {
-                statusTexto = "Refeição Superavitária (Acima da Meta)";
+                statusTexto = "Acima da Meta";
                 badgeClass = "bg-blue-100 text-blue-800 border border-blue-200";
 
                 sugestoesHTML = `
                     <div class="mb-2">
-                        <p class="text-xs font-semibold text-blue-900 flex items-center gap-1.5">
-                            <span>ℹ️</span> Seu prato superou a estimativa diária para uma única refeição.
+                        <p class="text-xs font-semibold text-blue-900 flex items-start gap-1.5">
+                            <span class="shrink-0">ℹ️</span>
+                            <span>Seu prato superou a estimativa diária para uma única refeição.</span>
                         </p>
                         <div class="mt-2 text-xs text-blue-800 bg-blue-50/60 p-2.5 rounded-lg border border-blue-100 leading-relaxed">
                             <p>• Passou cerca de <strong>${kcalExcesso.toFixed(0)} kcal</strong> da média sugerida (~650 kcal).</p>
@@ -645,7 +856,7 @@
                 `;
             }
 
-            badge.className = `text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${badgeClass}`;
+            badge.className = `text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${badgeClass}`;
             badge.textContent = statusTexto;
             container.innerHTML = sugestoesHTML;
         }
@@ -689,6 +900,23 @@
 
         // Copia o código-fonte para a área de transferência
         function copiarCodigoFonte() {
+            const btn = document.getElementById('btnCopiarCodigo');
+            const marcarCopiado = () => {
+                if (!btn) return;
+                btn.innerHTML = '<span>✅</span> <span>Copiado!</span>';
+                setTimeout(() => {
+                    btn.innerHTML = '<span>📋</span> <span>Copiar Código</span>';
+                }, 2000);
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(codigoFonteOriginal).then(marcarCopiado).catch(() => copiarFallback(marcarCopiado));
+            } else {
+                copiarFallback(marcarCopiado);
+            }
+        }
+
+        function copiarFallback(onSuccess) {
             const textarea = document.createElement('textarea');
             textarea.value = codigoFonteOriginal;
             textarea.style.position = 'fixed';
@@ -697,11 +925,7 @@
             textarea.select();
             try {
                 document.execCommand('copy');
-                const btn = document.getElementById('btnCopiarCodigo');
-                btn.innerHTML = '<span>✅</span> <span>Copiado!</span>';
-                setTimeout(() => {
-                    btn.innerHTML = '<span>📋</span> <span>Copiar Código</span>';
-                }, 2000);
+                onSuccess();
             } catch (err) {
                 mostrarModal('⚠️', 'Erro ao copiar', 'Não foi possível copiar o código automaticamente. Selecione o texto manualmente.');
             }
